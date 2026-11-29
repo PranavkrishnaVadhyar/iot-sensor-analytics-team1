@@ -1,8 +1,9 @@
-
 import os
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+import webbrowser
+from analyzer import IoTSensorAnalyzer
 
 def create_dashboard(data, output_file="reports/interactive_dashboard.html"):
 
@@ -129,13 +130,27 @@ def create_dashboard(data, output_file="reports/interactive_dashboard.html"):
     fig.write_html(output_file,include_plotlyjs=True,full_html=True)
 
 
+
 if __name__ == "__main__":
 
-    input_file = "data/iot_telemetry_data.csv"
+    analyzer = IoTSensorAnalyzer()
 
-    if not os.path.exists(input_file):
-        raise FileNotFoundError(f"Processed dataset not found: {input_file}")
+    input_file = "data/processed/iot_telemetry_data.csv"
 
-    analyzed_data = pd.read_csv(input_file)
+    analyzer.load_data(input_file)
 
-    create_dashboard(analyzed_data)
+    analyzed_data = analyzer.get_analysis_data()
+
+    output_file = "reports/interactive_dashboard.html"
+
+    create_dashboard(
+        analyzed_data,
+        output_file=output_file
+    )
+
+    dashboard_path = os.path.abspath(output_file)
+
+    webbrowser.open(
+        "file:///" + dashboard_path.replace("\\", "/")
+    )
+
