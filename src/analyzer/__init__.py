@@ -1,1 +1,1 @@
-from .analyzer import IoTSensorAnalyzer
+from .analyzer import IoTSensorAnalyzer, minmax_scale
