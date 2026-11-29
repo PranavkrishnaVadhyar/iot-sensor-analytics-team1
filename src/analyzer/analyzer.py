@@ -302,3 +302,9 @@ class IoTSensorAnalyzer:
             ranked.append(valid.nlargest(top_n, "zscore"))
 
         return pd.concat(ranked, ignore_index=True)
+    def get_analysis_data(self):
+        self.__require_loaded()
+        data = self.compute_rolling_envelope(window="15min", k=2.5)
+        hours = data["datetime"].dt.hour
+        data["day_period"] = np.where(hours.between(6,17),"Day","Night")
+        return data
