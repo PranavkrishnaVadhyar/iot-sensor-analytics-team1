@@ -25,7 +25,7 @@ def main():
         print("=" * 60)
         print("Ingestion: reading and auditing the raw file")
         print("=" * 60)
-        ingestor = TelemetryIngestor(args.input, args.output_dir, "iot_telemetry_data.csv", log_name=log_file_name)
+        ingestor = TelemetryIngestor(args.input, args.output_dir, "air_quality_iot_clean.csv", log_name=log_file_name)
         ingestor.run()
 
         print(f"Raw records     : {ingestor.total}")
@@ -67,6 +67,27 @@ def main():
         print()
 
         print(analyzer.compute_zscores().head())
+
+                # Q4: min-max scaling and array properties
+        scaled_co = analyzer.minmax_scale_channel("co")
+        print("Scaled CO min/max:", scaled_co.min(), scaled_co.max())
+        print(analyzer.describe_array("co"))
+
+
+        anomaly_result = analyzer.isolate_multichannel_anomalies(threshold=3.0)
+        print("All three channels:", anomaly_result["all_three_count"])
+        print("At least two      :", anomaly_result["at_least_two_count"])
+        print("Mask matches loop :", anomaly_result["all_three_match"], anomaly_result["at_least_two_match"])
+
+
+        print(analyzer.fit_co_ols_model())
+
+
+        co_pivot = analyzer.build_co_pivot_table(bins=[-10, 15, 25, 35, 60], labels=["Cold", "Moderate", "Warm", "Hot"])
+        print(co_pivot.head())
+
+
+        print(analyzer.rank_gas_spikes_long(top_n=10))
         
         print()
         print("=" * 60)
@@ -76,13 +97,14 @@ def main():
 
 
 
-        if hasattr(analyzer, "get_analysis_data"):
-            analysis_data = analyzer.get_analysis_data()
-            visualizer = IoTTelemetryVisualizer(analysis_data, report_dir=args.report_dir)
-            visualizer.plot_co_envelope()
-            visualizer.plot_heatmap_and_violin()
-        else:
-            print("Skipped: analyzer.get_analysis_data() does not exist yet")
+        analysis_data = analyzer.get_analysis_data()
+        visualizer = IoTTelemetryVisualizer(analysis_data, report_dir=args.report_dir)
+        visualizer.plot_co_envelope()
+        visualizer.plot_heatmap_and_violin()
+
+        dashboard_path = os.path.join(args.report_dir, "interactive_dashboard.html")
+        create_dashboard(analysis_data, output_file=dashboard_path)
+        print(f"Dashboard       : {dashboard_path}")
 
     except (FileNotFoundError, ValueError) as error:
         print(f"ERROR: {error}")
