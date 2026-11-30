@@ -3,7 +3,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import webbrowser
-from analyzer import IoTSensorAnalyzer
+
 
 def create_dashboard(data, output_file="reports/interactive_dashboard.html"):
 
@@ -153,4 +153,12 @@ if __name__ == "__main__":
     webbrowser.open(
         "file:///" + dashboard_path.replace("\\", "/")
     )
+
+if __name__ == "__main__":
+
+    from src.analyzer.analyzer import IoTSensorAnalyzer
+
+    analyzer = IoTSensorAnalyzer()
+
+    input_file = "data/processed/air_quality_iot_clean.csv"
 
