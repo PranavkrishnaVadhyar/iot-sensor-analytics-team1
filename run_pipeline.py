@@ -6,8 +6,8 @@ import matplotlib
 matplotlib.use("Agg")
 
 from src.ingestion.ingestion import TelemetryIngestor
-from src.analysis.analyze_data import IoTSensorAnalyzer
-from src.visualization.create_dashboard import IoTTelemetryVisualizer
+from src.analyzer import IoTSensorAnalyzer
+from src.visualization.visualizer import IoTTelemetryVisualizer
 
      
 log_file_name = "iot_telemetry_audit.log"
